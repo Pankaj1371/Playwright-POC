@@ -35,7 +35,7 @@ class CartPage {
         this.accountNameInput = page.locator('[data-test="account_name"]');
         this.accountNumberInput = page.locator('[data-test="account_number"]');
 
-        // NEW: Check payment button
+        // Check payment button
         this.checkPaymentButton = page.getByRole('button', {
             name: 'Check payment',
             exact: true
@@ -114,11 +114,20 @@ class CartPage {
         await this.proceedAfterLoginButton.click();
     }
 
-    // Fill billing address
+    // Fill complete billing address - A6
     async fillBillingAddress() {
         await this.countrySelect.selectOption('IN');
         await this.postalCodeInput.fill('160071');
         await this.houseNumberInput.fill('42');
+        await this.streetInput.fill('Sector 71');
+        await this.cityInput.fill('SAS Nagar');
+        await this.stateInput.fill('Punjab');
+    }
+
+    // Fill billing address without house number - A7
+    async fillBillingAddressWithoutHouseNumber() {
+        await this.countrySelect.selectOption('IN');
+        await this.postalCodeInput.fill('160071');
         await this.streetInput.fill('Sector 71');
         await this.cityInput.fill('SAS Nagar');
         await this.stateInput.fill('Punjab');
@@ -141,7 +150,7 @@ class CartPage {
         await this.accountNumberInput.fill('123456789012');
     }
 
-    // NEW: Check payment
+    // Check payment
     async checkPayment() {
         await this.checkPaymentButton.click();
     }
