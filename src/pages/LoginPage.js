@@ -5,12 +5,12 @@ class LoginPage {
         this.page = page;
 
         // Login page locators
-        this.emailInput = page.getByLabel('Email address');
+        this.emailInput = page.locator('[data-test="email"]');
 
         this.passwordInput = page.getByRole('textbox', {
-    name: 'Password *',
-    exact: true
-});
+            name: 'Password *',
+            exact: true
+        });
 
         this.loginButton = page.getByRole('button', {
             name: 'Login',
