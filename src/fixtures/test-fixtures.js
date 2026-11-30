@@ -1,7 +1,6 @@
 
 const { test: base, expect } = require('@playwright/test');
 
-
 const { HomePage } = require('../pages/HomePage');
 const { LoginPage } = require('../pages/LoginPage');
 const { RegisterPage } = require('../pages/RegisterPage');
@@ -9,29 +8,21 @@ const { ProductPage } = require('../pages/ProductPage');
 
 const test = base.extend({
 
-    // Home Page Fixture
     homePage: async ({ page }, use) => {
-        const homePage = new HomePage(page);
-        await use(homePage);
+        await use(new HomePage(page));
     },
 
-    // Login Page Fixture
     loginPage: async ({ page }, use) => {
-        const loginPage = new LoginPage(page);
-        await use(loginPage);
+        await use(new LoginPage(page));
     },
 
-    // Register Page Fixture
     registerPage: async ({ page }, use) => {
-        const registerPage = new RegisterPage(page);
-        await use(registerPage);
+        await use(new RegisterPage(page));
     },
 
-    // Product Page Fixture
     productPage: async ({ page }, use) => {
-        const productPage = new ProductPage(page);
-        await use(productPage);
-    },
+        await use(new ProductPage(page));
+    }
 
 });
 
