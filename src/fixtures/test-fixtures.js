@@ -5,6 +5,7 @@ const { HomePage } = require('../pages/HomePage');
 const { LoginPage } = require('../pages/LoginPage');
 const { RegisterPage } = require('../pages/RegisterPage');
 const { ProductPage } = require('../pages/ProductPage');
+const { CartPage } = require('../pages/CartPage');
 
 const test = base.extend({
 
@@ -22,6 +23,11 @@ const test = base.extend({
 
     productPage: async ({ page }, use) => {
         await use(new ProductPage(page));
+    },
+
+    // A5 - Cart Page Fixture
+    cartPage: async ({ page }, use) => {
+        await use(new CartPage(page));
     }
 
 });
