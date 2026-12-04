@@ -1,5 +1,7 @@
 
 const { test, expect } = require('../../src/fixtures/test-fixtures');
+const { AuthAPI } = require('../../src/api/AuthAPI');
+const { TestData } = require('../../src/data/test-data');
 
 test.describe('A8 - Parameterized Login Testing', () => {
 
@@ -7,42 +9,76 @@ test.describe('A8 - Parameterized Login Testing', () => {
         await loginPage.navigateToLoginPage();
     });
 
+    async function createFreshUser(request) {
+        const user = TestData.generateUser();
+        const authAPI = new AuthAPI(request);
+
+        const response = await authAPI.registerUser({
+            first_name: user.firstName,
+            last_name: user.lastName,
+            email: user.email,
+            password: user.password
+        });
+
+        expect(
+            response.status(),
+            'Fresh test user registration should return 201'
+        ).toBe(201);
+
+        return user;
+    }
+
     const loginScenarios = [
         {
             scenario: 'Valid email and password',
-            email: process.env.TOOLSHOP_EMAIL,
-            password: process.env.TOOLSHOP_PASSWORD,
             expected: 'success'
         },
         {
             scenario: 'Invalid password',
-            email: process.env.TOOLSHOP_EMAIL,
-            password: 'WrongPassword@123',
             expected: 'failure'
         },
         {
             scenario: 'Empty email and password',
-            email: '',
-            password: '',
             expected: 'empty'
         },
         {
             scenario: 'Invalid email format',
-            email: 'invalid-email',
-            password: 'Test@12345',
             expected: 'invalid-email'
         }
     ];
 
     for (const data of loginScenarios) {
 
-        test(`A8 - ${data.scenario}`, async ({ loginPage, page }) => {
+        test(`A8 - ${data.scenario}`, async ({
+            loginPage,
+            page,
+            request
+        }) => {
 
-            // Enter test data
-            await loginPage.emailInput.fill(data.email);
-            await loginPage.passwordInput.fill(data.password);
+            let email = '';
+            let password = '';
 
-            // Empty email and password
+            if (
+                data.expected === 'success' ||
+                data.expected === 'failure'
+            ) {
+                const user = await createFreshUser(request);
+
+                email = user.email;
+
+                password = data.expected === 'success'
+                    ? user.password
+                    : `${user.password}_Wrong`;
+            }
+
+            if (data.expected === 'invalid-email') {
+                email = 'invalid-email';
+                password = 'Test@12345';
+            }
+
+            await loginPage.emailInput.fill(email);
+            await loginPage.passwordInput.fill(password);
+
             if (data.expected === 'empty') {
 
                 await loginPage.clickLogin();
@@ -51,14 +87,12 @@ test.describe('A8 - Parameterized Login Testing', () => {
 
                 await expect(
                     page.getByRole('link', {
-                        name: 'Sign in'
+                        name: 'Sign in',
+                        exact: true
                     })
                 ).toBeVisible();
 
-            }
-
-            // Invalid email format
-            else if (data.expected === 'invalid-email') {
+            } else if (data.expected === 'invalid-email') {
 
                 const validity = await loginPage.emailInput.evaluate(
                     element => ({
@@ -72,24 +106,12 @@ test.describe('A8 - Parameterized Login Testing', () => {
 
                 await expect(loginPage.loginHeading).toBeVisible();
 
-            }
-
-            // Valid login and invalid password
-            else {
+            } else {
 
                 await loginPage.clickLogin();
 
                 if (data.expected === 'success') {
 
-                    // Verify successful login
-                    await expect(
-                        page.getByRole('button', {
-                            name: 'PANKAJ KUMAR',
-                            exact: true
-                        })
-                    ).toBeVisible();
-
-                    // Verify My Account page
                     await expect(
                         page.getByRole('heading', {
                             name: 'My account',
@@ -97,9 +119,15 @@ test.describe('A8 - Parameterized Login Testing', () => {
                         })
                     ).toBeVisible();
 
+                    await expect(
+                        page.getByRole('link', {
+                            name: 'Sign in',
+                            exact: true
+                        })
+                    ).toHaveCount(0);
+
                 } else {
 
-                    // Verify invalid credentials error
                     await expect(
                         page.getByText('Invalid email or password')
                     ).toBeVisible();

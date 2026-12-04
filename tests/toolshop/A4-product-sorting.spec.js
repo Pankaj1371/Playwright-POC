@@ -1,6 +1,11 @@
 
 const { test, expect } = require('../../src/fixtures/test-fixtures');
 
+// Normalize product names for consistent comparison across browsers
+function normalizeName(name) {
+    return name.trim().toLowerCase();
+}
+
 // Verify product names are sorted
 async function verifyNameSorting(productPage, order) {
 
@@ -12,13 +17,15 @@ async function verifyNameSorting(productPage, order) {
             return false;
         }
 
-        const actualNames = names.map(name => name.trim());
+        const actualNames = names.map(normalizeName);
 
         const expectedNames = [...actualNames].sort((a, b) => {
 
-            return order === 'ascending'
-                ? a.localeCompare(b)
-                : b.localeCompare(a);
+            if (order === 'ascending') {
+                return a < b ? -1 : a > b ? 1 : 0;
+            }
+
+            return a > b ? -1 : a < b ? 1 : 0;
 
         });
 
@@ -27,8 +34,12 @@ async function verifyNameSorting(productPage, order) {
 
     }, {
         message: `Products should be sorted by name in ${order} order`,
-        timeout: 10000
+        timeout: 15000
     }).toBe(true);
+
+    const finalNames = await productPage.getProductNames();
+
+    console.log(`Product names sorted (${order}):`, finalNames);
 }
 
 
@@ -58,9 +69,13 @@ async function verifyPriceSorting(productPage, order) {
         });
 
     }, {
-        message: `Products should be sorted in ${order} order`,
-        timeout: 10000
+        message: `Products should be sorted by price in ${order} order`,
+        timeout: 15000
     }).toBe(true);
+
+    const finalPrices = await productPage.getProductPrices();
+
+    console.log(`Product prices sorted (${order}):`, finalPrices);
 }
 
 

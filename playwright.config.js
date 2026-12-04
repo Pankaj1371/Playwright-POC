@@ -14,16 +14,7 @@ module.exports = defineConfig({
     forbidOnly: !!process.env.CI,
 
     // Retry failed tests in CI
-    retries: process.env.CI ? 1 : 0,
-
-    // Configure workers
-    workers: process.env.CI ? 2 : undefined,
-
-    // Test reporters
-    reporter: [
-        ['list'],
-        ['html', { open: 'never' }]
-    ],
+    workers: 1,
 
     // Global test settings
     use: {

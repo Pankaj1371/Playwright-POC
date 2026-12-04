@@ -1,48 +1,64 @@
 
 const { test, expect } = require('../../src/fixtures/test-fixtures');
+const { AuthAPI } = require('../../src/api/AuthAPI');
+const { TestData } = require('../../src/data/test-data');
 
 test.describe('A7 - Invalid Checkout', () => {
 
     test('A7 - Verify checkout validation when House Number is missing', async ({
         page,
+        request,
         productPage,
         cartPage,
         loginPage
     }) => {
 
-        // Step 1: Open Toolshop
+        // Step 1: Generate a fresh customer
+        const user = TestData.generateUser();
+        const authAPI = new AuthAPI(request);
+
+        const registrationResponse = await authAPI.registerUser({
+            first_name: user.firstName,
+            last_name: user.lastName,
+            email: user.email,
+            password: user.password
+        });
+
+        expect(registrationResponse.status()).toBe(201);
+
+        // Step 2: Open Toolshop
         await productPage.navigateToProductsPage();
 
-        // Step 2: Add Hammer
+        // Step 3: Add Hammer
         await productPage.searchProduct('Hammer');
         await productPage.openProduct('Hammer');
         await productPage.addProductToCart();
 
-        // Step 3: Add Pliers
+        // Step 4: Add Pliers
         await productPage.navigateToProductsPage();
         await productPage.searchProduct('Pliers');
         await productPage.openProduct('Pliers');
         await productPage.addProductToCart();
 
-        // Step 4: Open cart
+        // Step 5: Open cart
         await cartPage.openCart();
 
-        // Step 5: Proceed from cart
+        await expect(cartPage.cartTable).toBeVisible();
+
+        // Step 6: Proceed from cart
         await cartPage.proceedFromCart();
 
-        // Step 6: Login if required
-        if (await loginPage.loginHeading.isVisible().catch(() => false)) {
-            await loginPage.login(
-                process.env.TOOLSHOP_EMAIL,
-                process.env.TOOLSHOP_PASSWORD
-            );
-        }
+        // Step 7: Login using the newly registered customer
+        await expect(loginPage.loginHeading).toBeVisible();
 
-        // Step 7: Proceed to billing address
+        await loginPage.login(user.email, user.password);
+
+        // Step 8: Proceed to billing address
         await expect(cartPage.proceedAfterLoginButton).toBeVisible();
+
         await cartPage.proceedAfterLogin();
 
-        // Step 8: Verify Billing Address page
+        // Step 9: Verify Billing Address page
         const billingHeading = page.getByRole('heading', {
             name: 'Billing Address',
             exact: true
@@ -55,30 +71,30 @@ test.describe('A7 - Invalid Checkout', () => {
 
         await expect(billingHeading).toBeVisible();
 
-        // Step 9: Fill address without House Number
+        // Step 10: Fill address without House Number
         await cartPage.fillBillingAddressWithoutHouseNumber();
 
-        // Verify House Number is empty
-await expect(cartPage.houseNumberInput).toHaveValue('');
+        // Step 11: Verify House Number is empty
+        await expect(cartPage.houseNumberInput).toHaveValue('');
 
-// Verify Proceed button is disabled
-await expect(cartPage.proceedFromBillingButton).toBeDisabled();
+        // Step 12: Verify Proceed button is disabled
+        await expect(cartPage.proceedFromBillingButton).toBeDisabled();
 
-// Enter House Number
-await cartPage.houseNumberInput.fill('42');
+        // Step 13: Enter House Number
+        await cartPage.houseNumberInput.fill('42');
 
-// Verify House Number value
-await expect(cartPage.houseNumberInput).toHaveValue('42');
+        await expect(cartPage.houseNumberInput).toHaveValue('42');
 
-// Verify Proceed button is enabled
-await expect(cartPage.proceedFromBillingButton).toBeEnabled();
+        // Step 14: Verify Proceed button is enabled
+        await expect(cartPage.proceedFromBillingButton).toBeEnabled();
 
-// Proceed to Payment
-await cartPage.proceedFromBilling();
+        // Step 15: Proceed to Payment
+        await cartPage.proceedFromBilling();
 
-// Verify Payment page
-await expect(paymentHeading).toBeVisible();
+        // Step 16: Verify Payment page
+        await expect(paymentHeading).toBeVisible();
 
+        console.log('Customer email:', user.email);
         console.log('A7: Missing House Number validation verified.');
         console.log('A7: Checkout proceeded after entering House Number.');
 
