@@ -1,4 +1,6 @@
 
+const { expect } = require('@playwright/test');
+
 class CartPage {
 
     constructor(page) {
@@ -35,7 +37,7 @@ class CartPage {
         this.accountNameInput = page.locator('[data-test="account_name"]');
         this.accountNumberInput = page.locator('[data-test="account_number"]');
 
-        // Check payment button
+        // Payment button
         this.checkPaymentButton = page.getByRole('button', {
             name: 'Check payment',
             exact: true
@@ -106,35 +108,58 @@ class CartPage {
 
     // Proceed from cart
     async proceedFromCart() {
+        await expect(this.proceedFromCartButton).toBeEnabled();
         await this.proceedFromCartButton.click();
     }
 
     // Proceed after login
     async proceedAfterLogin() {
+        await expect(this.proceedAfterLoginButton).toBeEnabled();
         await this.proceedAfterLoginButton.click();
     }
 
     // Fill complete billing address - A6
     async fillBillingAddress() {
         await this.countrySelect.selectOption('IN');
+
         await this.postalCodeInput.fill('160071');
+        await this.postalCodeInput.press('Tab');
+
         await this.houseNumberInput.fill('42');
+        await this.houseNumberInput.press('Tab');
+
         await this.streetInput.fill('Sector 71');
+        await this.streetInput.press('Tab');
+
         await this.cityInput.fill('SAS Nagar');
+        await this.cityInput.press('Tab');
+
         await this.stateInput.fill('Punjab');
+        await this.stateInput.press('Tab');
     }
 
     // Fill billing address without house number - A7
     async fillBillingAddressWithoutHouseNumber() {
         await this.countrySelect.selectOption('IN');
+
         await this.postalCodeInput.fill('160071');
+        await this.postalCodeInput.press('Tab');
+
         await this.streetInput.fill('Sector 71');
+        await this.streetInput.press('Tab');
+
         await this.cityInput.fill('SAS Nagar');
+        await this.cityInput.press('Tab');
+
         await this.stateInput.fill('Punjab');
+        await this.stateInput.press('Tab');
     }
 
     // Proceed from billing address
     async proceedFromBilling() {
+        await expect(this.proceedFromBillingButton).toBeVisible();
+        await expect(this.proceedFromBillingButton).toBeEnabled();
+
         await this.proceedFromBillingButton.click();
     }
 
@@ -152,11 +177,13 @@ class CartPage {
 
     // Check payment
     async checkPayment() {
+        await expect(this.checkPaymentButton).toBeEnabled();
         await this.checkPaymentButton.click();
     }
 
     // Confirm checkout
     async confirmCheckout() {
+        await expect(this.finishButton).toBeEnabled();
         await this.finishButton.click();
     }
 }
